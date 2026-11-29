@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getCurrentUser } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { ROLE_LABELS } from "@/lib/roles";
 
 export async function SiteHeader() {
   const user = await getCurrentUser();
@@ -26,7 +27,7 @@ export async function SiteHeader() {
             <>
               <span className="hidden text-muted-foreground sm:inline">{user.email}</span>
               <Badge variant={user.role === "admin" ? "default" : "secondary"}>
-                {user.role === "admin" ? "админ" : "пользователь"}
+                {ROLE_LABELS[user.role]}
               </Badge>
               <form action="/auth/signout" method="post">
                 <Button variant="ghost" size="sm" type="submit">Выйти</Button>

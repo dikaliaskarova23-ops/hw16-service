@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { requireAdmin, requireUser } from "@/lib/auth";
 import { parseOperationsWorkbook } from "@/lib/excel";
+import { isRole } from "@/lib/roles";
 
 const isDate = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s));
 const num = (v: FormDataEntryValue | null) => Number(String(v ?? "").replace(/\s/g, "").replace(",", "."));
@@ -152,12 +153,18 @@ export async function importOperations(
 // ---------- Админ ----------
 
 // Только для админа: проверка роли на сервере, а не только скрытая кнопка.
-export async function setUserRole(userId: string, role: "user" | "admin") {
+// Роль и департамент сохраняются вместе. Свою роль менять нельзя, чтобы не лишить себя доступа.
+export async function saveUserAccess(userId: string, formData: FormData) {
   const admin = await requireAdmin();
   if (userId === admin.id) throw new Error("Нельзя менять роль самому себе");
-  if (role !== "user" && role !== "admin") throw new Error("Неверная роль");
+  const role = String(formData.get("role") ?? "");
+  if (!isRole(role)) throw new Error("Неверная роль");
+  const department = String(formData.get("department") ?? "").trim().slice(0, 80);
   const supabase = await createClient();
-  const { error } = await supabase.from("profiles").update({ role }).eq("id", userId);
+  const { error } = await supabase
+    .from("profiles")
+    .update({ role, department: department || null })
+    .eq("id", userId);
   if (error) throw new Error(error.message);
   revalidatePath("/admin");
 }

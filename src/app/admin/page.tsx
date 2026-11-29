@@ -1,9 +1,12 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { setUserRole } from "@/app/actions";
+import { saveUserAccess } from "@/app/actions";
+import { ROLES, ROLE_LABELS, isRole } from "@/lib/roles";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { NativeSelect } from "@/components/ui/native-select";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatDate, money } from "@/lib/calendar";
@@ -15,7 +18,7 @@ export default async function AdminPage() {
   const supabase = await createClient();
 
   const [{ data: profiles }, { data: periods }] = await Promise.all([
-    supabase.from("profiles").select("id, email, full_name, role, created_at").order("created_at"),
+    supabase.from("profiles").select("id, email, full_name, role, department, created_at").order("created_at"),
     supabase
       .from("periods")
       .select("id, user_id, name, starts_on, ends_on, opening_balance, currency, operations(count)")
@@ -39,32 +42,57 @@ export default async function AdminPage() {
               <TableRow>
                 <TableHead>Почта</TableHead>
                 <TableHead>Роль</TableHead>
+                <TableHead>Департамент</TableHead>
                 <TableHead />
               </TableRow>
             </TableHeader>
             <TableBody>
-              {(profiles ?? []).map((p) => (
-                <TableRow key={p.id}>
-                  <TableCell>
-                    {p.email}
-                    {p.full_name ? <div className="text-xs text-muted-foreground">{p.full_name}</div> : null}
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant={p.role === "admin" ? "default" : "secondary"}>
-                      {p.role === "admin" ? "админ" : "пользователь"}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="text-right">
-                    {p.id !== me.id && (
-                      <form action={setUserRole.bind(null, p.id, p.role === "admin" ? "user" : "admin")}>
-                        <Button size="sm" variant="outline" type="submit">
-                          {p.role === "admin" ? "Сделать пользователем" : "Сделать админом"}
-                        </Button>
-                      </form>
+              {(profiles ?? []).map((p) => {
+                const role = isRole(String(p.role)) ? (p.role as keyof typeof ROLE_LABELS) : "user";
+                const formId = `access-${p.id}`;
+                return (
+                  <TableRow key={p.id}>
+                    <TableCell>
+                      {p.email}
+                      {p.full_name ? <div className="text-xs text-muted-foreground">{p.full_name}</div> : null}
+                    </TableCell>
+                    {p.id === me.id ? (
+                      <>
+                        <TableCell>
+                          <Badge variant="default">{ROLE_LABELS[role]}</Badge>
+                        </TableCell>
+                        <TableCell className="text-muted-foreground">{p.department ?? "—"}</TableCell>
+                        <TableCell className="text-right text-xs text-muted-foreground">это вы</TableCell>
+                      </>
+                    ) : (
+                      <>
+                        <TableCell>
+                          <NativeSelect form={formId} name="role" defaultValue={role} aria-label={`Роль ${p.email}`}>
+                            {ROLES.map((r) => (
+                              <option key={r} value={r}>{ROLE_LABELS[r]}</option>
+                            ))}
+                          </NativeSelect>
+                        </TableCell>
+                        <TableCell>
+                          <Input
+                            form={formId}
+                            name="department"
+                            defaultValue={p.department ?? ""}
+                            maxLength={80}
+                            placeholder="например, Закупки"
+                            aria-label={`Департамент ${p.email}`}
+                          />
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <form id={formId} action={saveUserAccess.bind(null, p.id)}>
+                            <Button size="sm" variant="outline" type="submit">Сохранить</Button>
+                          </form>
+                        </TableCell>
+                      </>
                     )}
-                  </TableCell>
-                </TableRow>
-              ))}
+                  </TableRow>
+                );
+              })}
             </TableBody>
           </Table>
         </CardContent>
