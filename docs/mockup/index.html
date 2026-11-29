@@ -1,0 +1,405 @@
+<title>Заявки на платёж, макет</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+/* Раскладка: верхняя полоса с ролью, пунктирная панель «режим макета», ниже рабочая область одной колонкой.
+   Палитра: холодный сланцевый нейтраль + один синий акцент; статусы заявок имеют собственные семантические цвета. */
+:root {
+  --bg: #f3f5f8; --surface: #ffffff; --fg: #1c2430; --muted: #5d6b7d; --line: #dce2ea;
+  --accent: #1f5fbf; --accent-fg: #ffffff; --accent-soft: #e4edfb;
+  --ok: #17703f; --ok-bg: #def3e6; --warn: #8a5a00; --warn-bg: #fdf0d2;
+  --bad: #b3261e; --bad-bg: #fbe3e1; --info: #1f5fbf; --info-bg: #e4edfb; --mute-bg: #e9edf2;
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-head: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12171e; --surface: #1b222b; --fg: #e6ebf2; --muted: #98a5b6; --line: #2d3744;
+    --accent: #6ea2f0; --accent-fg: #0d1624; --accent-soft: #1d2c44;
+    --ok: #6fd09a; --ok-bg: #173325; --warn: #f0c36a; --warn-bg: #3a2d10;
+    --bad: #f2928b; --bad-bg: #3d1b19; --info: #6ea2f0; --info-bg: #1d2c44; --mute-bg: #262f3a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12171e; --surface: #1b222b; --fg: #e6ebf2; --muted: #98a5b6; --line: #2d3744;
+  --accent: #6ea2f0; --accent-fg: #0d1624; --accent-soft: #1d2c44;
+  --ok: #6fd09a; --ok-bg: #173325; --warn: #f0c36a; --warn-bg: #3a2d10;
+  --bad: #f2928b; --bad-bg: #3d1b19; --info: #6ea2f0; --info-bg: #1d2c44; --mute-bg: #262f3a;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 48px; }
+h1, h2, h3 { font-family: var(--font-head); font-weight: 600; margin: 0; text-wrap: balance; }
+h2 { font-size: 22px; } h3 { font-size: 16px; }
+.wrap { max-width: 980px; margin: 0 auto; }
+.top { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between; padding: 16px 0 12px; }
+.brand { font-family: var(--font-head); font-weight: 600; font-size: 18px; }
+.brand small { display: block; font-family: var(--font-body); font-weight: 400; font-size: 12px; color: var(--muted); }
+.seg { display: inline-flex; flex-wrap: wrap; gap: 4px; background: var(--mute-bg); padding: 4px; border-radius: 10px; }
+.seg button { border: 0; background: transparent; color: var(--fg); font: inherit; font-size: 13px; padding: 6px 12px; border-radius: 7px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--surface); box-shadow: 0 1px 2px rgba(0,0,0,.12); font-weight: 600; }
+.demo { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; border: 1px dashed var(--line); border-radius: 10px; padding: 10px 14px; font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+.demo select { font: inherit; font-size: 13px; background: var(--surface); color: var(--fg); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; }
+.demo .link { margin-left: auto; }
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 20px; flex-wrap: wrap; }
+.tabs button { border: 0; background: transparent; font: inherit; color: var(--muted); padding: 10px 14px; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.tabs button[aria-pressed="true"] { color: var(--fg); border-bottom-color: var(--accent); font-weight: 600; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
+.head { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; justify-content: space-between; margin-bottom: 16px; }
+.head p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+.btn { font: inherit; font-size: 14px; font-weight: 500; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); padding: 8px 14px; cursor: pointer; }
+.btn:hover { border-color: var(--muted); }
+.btn.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+.btn.danger { color: var(--bad); border-color: var(--bad); }
+.btn[disabled] { opacity: .5; cursor: not-allowed; }
+.btn.linkish { border: 0; background: none; color: var(--accent); padding: 4px 0; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.row-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 640px; }
+th { text-align: left; font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); padding: 8px 10px; border-bottom: 1px solid var(--line); }
+td { padding: 11px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+tr.click { cursor: pointer; } tr.click:hover td { background: var(--accent-soft); }
+tr.dup td { background: var(--bad-bg); }
+tr.gap td { background: var(--bad-bg); }
+.sub { color: var(--muted); font-size: 12px; display: block; }
+.badge { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
+.s-submitted { background: var(--mute-bg); color: var(--fg); } .s-accepted { background: var(--info-bg); color: var(--info); }
+.s-approved { background: var(--ok-bg); color: var(--ok); } .s-final { background: var(--ok); color: var(--surface); }
+.s-rejected { background: var(--bad-bg); color: var(--bad); } .s-withdrawn { background: var(--mute-bg); color: var(--muted); text-decoration: line-through; }
+.flag { background: var(--warn-bg); color: var(--warn); } .flag.red { background: var(--bad-bg); color: var(--bad); }
+.note { border-radius: 10px; padding: 12px 14px; font-size: 14px; margin-bottom: 16px; background: var(--info-bg); color: var(--fg); border: 1px solid var(--line); }
+.note.warn { background: var(--warn-bg); } .note.bad { background: var(--bad-bg); } .note.ok { background: var(--ok-bg); }
+.note b { font-weight: 600; }
+.empty, .stateview { text-align: center; padding: 44px 16px; }
+.empty p, .stateview p { color: var(--muted); max-width: 46ch; margin: 8px auto 18px; }
+.skel { display: grid; gap: 10px; }
+.skel i { display: block; height: 38px; border-radius: 8px; background: linear-gradient(90deg, var(--mute-bg), var(--line), var(--mute-bg)); background-size: 200% 100%; animation: sh 1.3s infinite linear; }
+@keyframes sh { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .skel i { animation: none; } }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px 20px; }
+.field { display: grid; gap: 4px; min-width: 0; }
+.field.wide { grid-column: 1 / -1; }
+label { font-size: 13px; font-weight: 600; }
+input, select, textarea { font: inherit; font-size: 14px; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 9px 10px; width: 100%; min-width: 0; }
+textarea { min-height: 84px; resize: vertical; }
+.err { color: var(--bad); font-size: 12px; }
+.invalid { border-color: var(--bad); }
+dl.kv { display: grid; grid-template-columns: minmax(120px, 190px) 1fr; gap: 8px 16px; margin: 0 0 20px; }
+dl.kv dt { color: var(--muted); font-size: 13px; } dl.kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.tl { list-style: none; margin: 0 0 20px; padding: 0; display: grid; gap: 8px; border-left: 2px solid var(--line); }
+.tl li { padding-left: 14px; font-size: 14px; } .tl li span { color: var(--muted); font-size: 12px; display: block; }
+.inline { background: var(--mute-bg); border-radius: 10px; padding: 14px; display: grid; gap: 10px; margin-top: 14px; }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(20px + env(safe-area-inset-bottom, 0px)); background: var(--fg); color: var(--bg); padding: 10px 18px; border-radius: 10px; font-size: 14px; z-index: 20; max-width: calc(100vw - 32px); }
+.cal-sum { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-bottom: 16px; font-size: 14px; } .cal-sum b { font-variant-numeric: tabular-nums; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.chips button { border: 1px solid var(--line); background: var(--surface); color: var(--fg); font: inherit; font-size: 13px; padding: 5px 12px; border-radius: 999px; cursor: pointer; }
+.chips button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); font-weight: 600; }
+@media (max-width: 560px) { dl.kv { grid-template-columns: 1fr; gap: 2px; } dl.kv dd { margin-bottom: 8px; } }
+</style>
+
+<div class="wrap">
+  <div class="top">
+    <div class="brand">Платёжный календарь<small>Макет: заявки на платёж, декабрь 2026</small></div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center"><span style="font-size:13px;color:var(--muted)">Смотреть как:</span><div class="seg" id="roles" role="group" aria-label="Роль"></div></div>
+  </div>
+  <div class="demo" id="demo"></div>
+  <div class="tabs" id="tabs"></div>
+  <main id="app"></main>
+</div>
+<div id="toast" class="toast" hidden></div>
+
+<script>
+var ROLES = { holder: 'Держатель договора', specialist: 'Специалист казначейства', director: 'Директор департамента', fd: 'Финансовый директор' };
+var STATUS = {
+  submitted: ['Подана', 's-submitted'], accepted: ['Принята казначейством', 's-accepted'], approved: ['Согласована', 's-approved'],
+  final: ['Утверждена', 's-final'], rejected: ['Отклонена', 's-rejected'], withdrawn: ['Отозвана', 's-withdrawn']
+};
+var ARTICLES = ['Подрядные работы', 'Транспорт и логистика', 'IT и связь', 'Сырьё и материалы', 'Аренда', 'Прочее'];
+var PERIOD = { from: '2026-12-01', to: '2026-12-31' };
+var nextId = 1051;
+var reqs = [
+  { id: 'R-1038', mine: true, who: 'Вы (А. Нурланова)', contractor: 'ТОО «КазСтрой»', contract: '№45/К от 02.03.2026', article: 'Подрядные работы', amount: 4800000, date: '2026-12-03', basis: 'Акт выполненных работ №12, этап 2', status: 'approved', hist: [['20.11', 'Вы', 'Подана'], ['21.11', 'Е. Сатпаева (казначейство)', 'Принята'], ['24.11', 'Б. Омаров (директор департамента)', 'Согласована']] },
+  { id: 'R-1042', mine: true, who: 'Вы (А. Нурланова)', contractor: 'ТОО «АлтайТранс»', contract: '№18/Л от 11.01.2026', article: 'Транспорт и логистика', amount: 1250000, date: '2026-12-07', basis: 'Счёт на оплату №778 за ноябрь', status: 'accepted', hist: [['22.11', 'Вы', 'Подана'], ['24.11', 'Е. Сатпаева (казначейство)', 'Принята']] },
+  { id: 'R-1046', mine: true, who: 'Вы (А. Нурланова)', contractor: 'ТОО «ИнфоСервис»', contract: '№7/И от 15.05.2026', article: 'IT и связь', amount: 620000, date: '2026-12-10', basis: 'Годовая лицензия на ПО, счёт №301', status: 'submitted', hist: [['24.11', 'Вы', 'Подана']] },
+  { id: 'R-1035', mine: true, who: 'Вы (А. Нурланова)', contractor: 'ТОО «Эко-Пак»', contract: '№31/П от 09.04.2026', article: 'Сырьё и материалы', amount: 310000, date: '2026-12-15', basis: 'Закупка упаковки', status: 'rejected', reason: 'Не указан номер счёта и основание платежа. Дополните и подайте заново.', hist: [['19.11', 'Вы', 'Подана'], ['21.11', 'Е. Сатпаева (казначейство)', 'Отклонена: не указан номер счёта и основание платежа']] },
+  { id: 'R-1047', mine: false, who: 'Д. Ахметов', contractor: 'ТОО «ИнфоСервис»', contract: '№7/И от 15.05.2026', article: 'IT и связь', amount: 620000, date: '2026-12-10', basis: 'Лицензия на ПО', status: 'submitted', hist: [['25.11', 'Д. Ахметов', 'Подана']] },
+  { id: 'R-1050', mine: false, who: 'Д. Ахметов', contractor: 'ТОО «ПромСнаб»', contract: '№52/С от 20.06.2026', article: 'Сырьё и материалы', amount: 2100000, date: '2026-12-28', basis: 'Поставка комплектующих, счёт №914', status: 'submitted', late: true, hist: [['26.11', 'Д. Ахметов', 'Подана после 25 ноября: просрочена']] },
+  { id: 'R-1033', mine: false, who: 'Д. Ахметов', contractor: 'ТОО «Сервис-Плюс»', contract: '№9/О от 03.02.2026', article: 'Прочее', amount: 900000, date: '2026-12-12', basis: 'Обслуживание оборудования, декабрь', status: 'approved', hist: [['18.11', 'Д. Ахметов', 'Подана'], ['20.11', 'Е. Сатпаева (казначейство)', 'Принята'], ['23.11', 'Б. Омаров (директор департамента)', 'Согласована']] }
+];
+var S = { role: 'holder', tab: 'list', screen: 'list', state: 'ready', sim: 'none', sel: null, back: 'list', filter: 'check', dfilter: 'accepted',
+  form: {}, errors: {}, formError: '', submitting: false, editing: null, ask: null, reasonOpen: false, reasonText: '', reasonErr: '',
+  conflict: null, cal: { name: 'Декабрь 2026', from: '2026-12-01', to: '2026-12-31', opening: 5000000, status: 'draft', changed: false } };
+
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function money(n) { return Number(n).toLocaleString('ru-RU', { maximumFractionDigits: 2 }) + ' ₸'; }
+function dmy(d) { var p = d.split('-'); return p[2] + '.' + p[1] + '.' + p[0]; }
+function badge(st) { return '<span class="badge ' + STATUS[st][1] + '">' + STATUS[st][0] + '</span>'; }
+function byId(id) { return reqs.filter(function (r) { return r.id === id; })[0]; }
+function dupOf(r) {
+  if (r.status === 'rejected' || r.status === 'withdrawn') return null;
+  return reqs.filter(function (o) { return o.id < r.id && o.contractor === r.contractor && o.amount === r.amount && o.date === r.date && o.status !== 'rejected' && o.status !== 'withdrawn'; })[0] || null;
+}
+function visible() {
+  if (S.role === 'holder') return reqs.filter(function (r) { return r.mine; });
+  if (S.role === 'director') return reqs.filter(function (r) { return r.status === 'accepted' || r.status === 'approved'; });
+  return reqs;
+}
+function toast(t) { var el = document.getElementById('toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { el.hidden = true; }, 3200); }
+function go(screen, extra) { S.screen = screen; S.ask = null; S.reasonOpen = false; S.reasonText = ''; S.reasonErr = ''; S.conflict = null; if (extra) for (var k in extra) S[k] = extra[k]; render(); window.scrollTo(0, 0); }
+
+/* ---------- общие состояния экрана ---------- */
+function stateView(kind, what) {
+  if (kind === 'loading') return '<div class="card"><div class="skel" role="status" aria-label="Загрузка"><i></i><i></i><i></i><i></i></div></div>';
+  if (kind === 'error') return '<div class="card stateview"><h3>Не удалось загрузить ' + what + '</h3><p>Проверьте соединение. Ничего не потеряно, данные на сервере целы.</p><button class="btn primary" data-act="retry">Повторить</button></div>';
+  return '';
+}
+
+/* ---------- списки ---------- */
+function listScreen() {
+  if (S.role === 'holder') return holderList();
+  if (S.role === 'specialist') return S.tab === 'cal' ? calendarScreen() : specialistList();
+  if (S.role === 'director') return directorList();
+  return calendarScreen();
+}
+function holderList() {
+  var head = '<div class="head"><div><h2>Мои заявки</h2><p>Платёжный календарь на декабрь 2026. Срок подачи заявок: до 25 ноября.</p></div><button class="btn primary" data-act="new">+ Подать новую заявку</button></div>' +
+    '<div class="note"><b>Как подать заявку на платёж</b><ol style="margin:8px 0 10px;padding-left:20px"><li>Нажмите «+ Подать новую заявку».</li><li>Заполните контрагента, договор, статью, сумму, дату и обоснование.</li><li>Нажмите «Подать заявку». Статус станет «Подана», дальше её проверит казначейство.</li></ol><button class="btn primary" data-act="new">Подать заявку</button></div>';
+  if (S.state !== 'ready') {
+    if (S.state === 'empty') return head + '<div class="card empty"><h3>Заявок пока нет</h3><p>Подайте первую заявку на платёж. Подать успейте до 25 ноября: после этого заявка получит пометку «просрочена», и казначейство решит, брать ли её в декабрьский календарь.</p><button class="btn primary" data-act="new">Подать заявку</button></div>';
+    return head + stateView(S.state, 'заявки');
+  }
+  var rows = visible().map(function (r) {
+    return '<tr class="click" data-act="open" data-id="' + r.id + '" tabindex="0"><td><b>' + esc(r.contractor) + '</b><span class="sub">' + r.id + ' · ' + esc(r.contract) + '</span></td><td>' + esc(r.article) + '</td><td class="num">' + money(r.amount) + '</td><td class="num">' + dmy(r.date) + '</td><td>' + badge(r.status) + '</td></tr>';
+  }).join('');
+  return head + '<div class="card scroll"><table><thead><tr><th>Контрагент</th><th>Статья</th><th class="num">Сумма</th><th class="num">Дата платежа</th><th>Статус</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+}
+function specialistList() {
+  var head = '<div class="head"><div><h2>Заявки</h2><p>Проверьте суммы, даты и обоснование. Красным выделены возможные дубли.</p></div></div>';
+  var chips = '<div class="chips">' + [['check', 'На проверку'], ['all', 'Все'], ['moved', 'Перенесены на январь']].map(function (c) {
+    return '<button data-act="filter" data-v="' + c[0] + '" aria-pressed="' + (S.filter === c[0]) + '">' + c[1] + '</button>';
+  }).join('') + '</div>';
+  if (S.state === 'empty') return head + '<div class="card empty"><h3>Заявок на проверку нет</h3><p>Когда держатели договоров подадут заявки, они появятся здесь. Пока можно создать календарь на период.</p><button class="btn primary" data-act="calnew">Создать календарь на период</button></div>';
+  if (S.state !== 'ready') return head + stateView(S.state, 'заявки');
+  var list = reqs.filter(function (r) { return S.filter === 'all' ? true : S.filter === 'moved' ? r.moved : (r.status === 'submitted' && !r.moved); });
+  if (!list.length) return head + chips + '<div class="card empty"><h3>Здесь ничего нет</h3><p>В этой выборке заявок нет. Переключите фильтр.</p><button class="btn" data-act="filter" data-v="all">Показать все заявки</button></div>';
+  var rows = list.map(function (r) {
+    var d = dupOf(r);
+    return '<tr class="click' + (d ? ' dup' : '') + '" data-act="open" data-id="' + r.id + '" tabindex="0"><td><b>' + esc(r.contractor) + '</b><span class="sub">' + r.id + ' · ' + esc(r.who) + '</span></td><td class="num">' + money(r.amount) + '</td><td class="num">' + dmy(r.date) + '</td><td>' + badge(r.status) + (r.late ? ' <span class="badge flag">просрочена</span>' : '') + (d ? ' <span class="badge flag red">возможный дубль</span>' : '') + (r.moved ? ' <span class="badge flag">на январь</span>' : '') + '</td></tr>';
+  }).join('');
+  return head + chips + '<div class="card scroll"><table><thead><tr><th>Контрагент</th><th class="num">Сумма</th><th class="num">Дата платежа</th><th>Статус</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+}
+function directorList() {
+  var head = '<div class="head"><div><h2>На согласование</h2><p>Заявки вашего департамента, принятые казначейством.</p></div></div>';
+  if (S.state === 'empty') return head + '<div class="card empty"><h3>Заявок на согласование нет</h3><p>Заявки появятся здесь после того, как казначейство примет их.</p></div>';
+  if (S.state !== 'ready') return head + stateView(S.state, 'заявки');
+  var want = S.dfilter === 'approved' ? 'approved' : 'accepted';
+  var chips = '<div class="chips">' + [['accepted', 'Ждут моего решения'], ['approved', 'Согласованы']].map(function (c) {
+    return '<button data-act="dfilter" data-v="' + c[0] + '" aria-pressed="' + (want === c[0]) + '">' + c[1] + '</button>';
+  }).join('') + '</div>';
+  var list = visible().filter(function (r) { return r.status === want; });
+  if (!list.length) return head + chips + '<div class="card empty"><h3>' + (want === 'accepted' ? 'Заявок, ждущих вашего решения, нет' : 'Согласованных заявок нет') + '</h3><p>' + (want === 'accepted' ? 'Новые заявки появятся здесь после того, как казначейство их примет.' : 'Заявки, которые вы согласуете, будут здесь.') + '</p></div>';
+  var rows = list.map(function (r) {
+    return '<tr class="click" data-act="open" data-id="' + r.id + '" tabindex="0"><td><b>' + esc(r.contractor) + '</b><span class="sub">' + r.id + ' · ' + esc(r.who) + '</span></td><td class="num">' + money(r.amount) + '</td><td class="num">' + dmy(r.date) + '</td><td>' + badge(r.status) + '</td></tr>';
+  }).join('');
+  return head + chips + '<div class="card scroll"><table><thead><tr><th>Контрагент</th><th class="num">Сумма</th><th class="num">Дата платежа</th><th>Статус</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+}
+
+/* ---------- календарь ---------- */
+function calendarScreen() {
+  var c = S.cal, isFd = S.role === 'fd';
+  var items = reqs.filter(function (r) { return r.status === 'approved' || r.status === 'final'; }).sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+  var calSt = c.status === 'approved' ? ['Утверждён', 's-final', 'Утверждён финансовым директором'] : items.length ? ['На утверждении', 's-accepted', 'Ждёт решения финансового директора'] : ['Черновик', 's-submitted', 'Собирается казначейством, согласованных заявок пока нет'];
+  var head = '<div class="head"><div><h2>' + (isFd ? 'Календарь на утверждение' : 'Платёжный календарь') + ' <span class="badge ' + calSt[1] + '" style="vertical-align:middle">' + calSt[0] + '</span></h2><p>' + esc(c.name) + ' · ' + dmy(c.from) + ' – ' + dmy(c.to) + ' · тенге<br>' + calSt[2] + '</p></div>' + (S.role === 'specialist' ? '<button class="btn" data-act="calnew">Создать календарь на период</button>' : '') + '</div>';
+  if (S.state === 'empty') return head + '<div class="card empty"><h3>' + (isFd ? 'Заявок на утверждение нет' : 'В календаре пока нет платежей') + '</h3><p>' + (isFd ? 'В календарь попадают только согласованные заявки. Утвердить пустой календарь нельзя.' : 'В календарь попадают согласованные директором заявки.') + '</p>' + (isFd ? '<button class="btn primary" disabled>Утвердить календарь</button>' : '<button class="btn primary" data-act="calnew">Создать календарь на период</button>') + '</div>';
+  if (S.state !== 'ready') return head + stateView(S.state, 'календарь');
+  var bal = c.opening, gap = false;
+  var rows = items.map(function (r) {
+    bal -= r.amount; var g = bal < 0; if (g) gap = true;
+    var ap = r.hist.filter(function (h) { return h[2] === 'Согласована'; })[0];
+    return '<tr class="click' + (g ? ' gap' : '') + '" data-act="open" data-id="' + r.id + '" tabindex="0"><td class="num">' + dmy(r.date) + '</td><td><b>' + esc(r.contractor) + '</b><span class="sub">' + r.id + ' · ' + esc(r.article) + '</span></td><td>' + (ap ? esc(ap[1].replace(/ \(.*\)/, '')) + '<span class="sub">согласовано ' + ap[0] + '</span>' : '<span class="sub">нет данных</span>') + '</td><td class="num">−' + money(r.amount) + '</td><td class="num"><b>' + money(bal) + '</b>' + (g ? '<span class="sub" style="color:var(--bad)">кассовый разрыв</span>' : '') + '</td></tr>';
+  }).join('');
+  var note = '';
+  if (c.status === 'approved') note = '<div class="note ok"><b>Календарь утверждён.</b> Заявки периода и состав платежей больше не меняются.<br><b>Что дальше:</b><ol style="margin:6px 0 0;padding-left:20px"><li>Казначейство видит утверждённый календарь и исполняет платежи по датам.</li><li>Авторы заявок видят у своих заявок статус «Утверждена».</li><li>Заявки, которые не вошли в календарь, остаются в списке специалиста для следующего периода.</li></ol></div>';
+  else if (isFd && c.changed) note = '<div class="note warn"><b>Состав календаря изменился после того, как вы его открыли:</b> заявку отозвали. Проверьте итог и подтвердите актуальную версию, затем утверждайте. <div style="margin-top:8px"><button class="btn" data-act="calver">Подтвердить актуальную версию</button></div></div>';
+  var sum = '<div class="cal-sum"><span>Остаток на начало: <b>' + money(c.opening) + '</b></span><span>Платежей: <b>' + items.length + '</b></span><span>Остаток на конец: <b>' + money(bal) + '</b></span></div>';
+  var act = '';
+  if (isFd && c.status !== 'approved') {
+    if (S.ask === 'calapprove') act = '<div class="inline"><div>Утвердить календарь «' + esc(c.name) + '» из ' + items.length + ' платежей' + (gap ? ' <b>с кассовым разрывом</b>' : '') + '? После этого править заявки нельзя.</div><div class="row-actions"><button class="btn primary" data-act="calapprove-yes">Да, утвердить</button><button class="btn" data-act="ask-no">Не утверждать</button></div></div>';
+    else act = '<div style="margin-top:16px"><button class="btn primary" data-act="calapprove" ' + ((items.length && !c.changed) ? '' : 'disabled') + '>Утвердить календарь</button></div>';
+  }
+  return head + note + '<div class="card">' + sum + '<div class="scroll"><table><thead><tr><th class="num">Дата</th><th>Платёж</th><th>Согласовал</th><th class="num">Сумма</th><th class="num">Остаток</th></tr></thead><tbody>' + rows + '</tbody></table></div>' + act + '</div>';
+}
+function calNewScreen() {
+  var f = S.form;
+  return '<div class="head"><div><h2>Новый календарь</h2><p>Один календарь на период, остаток на начало и валюта.</p></div></div><div class="card"><div class="grid">' +
+    field('cname', 'Название', 'text', f.cname || '') + field('cfrom', 'Начало периода', 'date', f.cfrom || '2027-01-01') + field('cto', 'Конец периода', 'date', f.cto || '2027-01-31') + field('copen', 'Остаток на начало, ₸', 'text', f.copen || '') +
+    '</div><div class="row-actions" style="margin-top:18px"><button class="btn primary" data-act="calcreate">Создать календарь</button><button class="btn" data-act="back">Отмена</button></div></div>';
+}
+
+/* ---------- форма заявки ---------- */
+function field(id, label, type, val, wide, extra) {
+  var e = S.errors[id];
+  return '<div class="field' + (wide ? ' wide' : '') + '"><label for="' + id + '">' + label + '</label><input id="' + id + '" data-f="' + id + '" type="' + type + '" value="' + esc(val) + '"' + (e ? ' class="invalid" aria-invalid="true"' : '') + (extra || '') + '>' + (e ? '<span class="err">' + esc(e) + '</span>' : '') + '</div>';
+}
+function formScreen() {
+  var f = S.form, editing = !!S.editing, e = S.errors;
+  var opts = ARTICLES.map(function (a) { return '<option' + (f.article === a ? ' selected' : '') + '>' + a + '</option>'; }).join('');
+  var err = S.formError ? '<div class="note bad"><b>Заявка не отправлена.</b> ' + esc(S.formError) + ' <div style="margin-top:8px"><button class="btn" data-act="submit">Повторить отправку</button></div></div>' : '';
+  return '<div class="head"><div><h2>' + (editing ? 'Правка заявки ' + S.editing : 'Новая заявка на платёж') + '</h2><p>Все поля, кроме комментария, обязательны. Дата платежа в пределах декабря 2026.</p></div></div>' + err +
+    '<div class="card"><div class="grid">' +
+    field('contractor', 'Контрагент', 'text', f.contractor || '') + field('contract', 'Договор', 'text', f.contract || '') +
+    '<div class="field"><label for="article">Статья</label><select id="article" data-f="article"' + (e.article ? ' class="invalid"' : '') + '><option value="">Выберите статью</option>' + opts + '</select>' + (e.article ? '<span class="err">' + esc(e.article) + '</span>' : '') + '</div>' +
+    field('amount', 'Сумма, ₸', 'text', f.amount || '', false, ' inputmode="decimal"') + field('date', 'Дата платежа', 'date', f.date || '') +
+    '<div class="field wide"><label for="basis">Обоснование платежа</label><textarea id="basis" data-f="basis"' + (e.basis ? ' class="invalid"' : '') + '>' + esc(f.basis || '') + '</textarea>' + (e.basis ? '<span class="err">' + esc(e.basis) + '</span>' : '') + '</div>' +
+    '<div class="field wide"><label for="comment">Комментарий (необязательно)</label><input id="comment" data-f="comment" type="text" value="' + esc(f.comment || '') + '"></div>' +
+    '</div><div class="row-actions" style="margin-top:18px"><button class="btn primary" data-act="submit"' + (S.submitting ? ' disabled' : '') + '>' + (S.submitting ? 'Отправляем…' : (editing ? 'Сохранить изменения' : 'Подать заявку')) + '</button><button class="btn" data-act="back"' + (S.submitting ? ' disabled' : '') + '>Отмена</button></div></div>';
+}
+function validate() {
+  var f = S.form, e = {};
+  if (!f.contractor || !f.contractor.trim()) e.contractor = 'Укажите контрагента';
+  if (!f.contract || !f.contract.trim()) e.contract = 'Укажите договор';
+  if (!f.article) e.article = 'Выберите статью';
+  var a = (f.amount || '').replace(/\s/g, '').replace(',', '.');
+  if (!a) e.amount = 'Укажите сумму';
+  else if (!/^\d+(\.\d{1,2})?$/.test(a) || Number(a) <= 0) e.amount = 'Сумма должна быть больше нуля, не более двух знаков после запятой';
+  if (!f.date) e.date = 'Укажите дату платежа';
+  else if (f.date < PERIOD.from || f.date > PERIOD.to) e.date = 'Дата вне периода календаря: 01.12.2026 – 31.12.2026';
+  if (!f.basis || !f.basis.trim()) e.basis = 'Опишите основание платежа';
+  S.errors = e; return !Object.keys(e).length;
+}
+
+/* ---------- карточка заявки ---------- */
+function detailScreen() {
+  var r = byId(S.sel);
+  if (!r) return notFound();
+  var d = dupOf(r), isMine = r.mine;
+  if (S.role === 'holder' && !isMine) return notFound();
+  var out = '<div class="head"><div><h2>' + esc(r.contractor) + '</h2><p>' + r.id + ' · ' + esc(r.who) + '</p></div><div>' + badge(r.status) + (r.late ? ' <span class="badge flag">просрочена</span>' : '') + '</div></div>';
+  if (S.conflict) out += '<div class="note bad"><b>Заявка уже обработана.</b> Статус: ' + STATUS[S.conflict.status][0] + '. Решение принял ' + esc(S.conflict.by) + ', ' + S.conflict.at + '. Ваше действие не применено, ничего не изменилось.</div>';
+  if (S.role === 'specialist' && d) out += '<div class="note bad"><b>Возможный дубль.</b> Совпали контрагент, сумма и дата с заявкой <button class="btn linkish" data-act="open" data-id="' + d.id + '">' + d.id + '</button> (' + esc(d.who) + '). Решите, включать ли её. Можно отклонить с причиной «дубль».</div>';
+  if (r.late && S.role === 'specialist' && r.status === 'submitted') out += '<div class="note warn"><b>Подана после 25 ноября.</b> Решите: взять в декабрьский календарь или перенести на следующий период.</div>';
+  if (r.status === 'rejected') out += '<div class="note bad"><b>Причина отклонения:</b> ' + esc(r.reason) + '</div>';
+  out += '<div class="card"><dl class="kv"><dt>Договор</dt><dd>' + esc(r.contract) + '</dd><dt>Статья</dt><dd>' + esc(r.article) + '</dd><dt>Сумма</dt><dd><b>' + money(r.amount) + '</b></dd><dt>Дата платежа</dt><dd>' + dmy(r.date) + '</dd><dt>Обоснование</dt><dd>' + esc(r.basis) + '</dd></dl>' +
+    '<h3 style="margin-bottom:10px">История</h3><ul class="tl">' + r.hist.map(function (h) { return '<li>' + esc(h[2]) + '<span>' + h[0] + ' · ' + esc(h[1]) + '</span></li>'; }).join('') + '</ul>' + actions(r) + '</div>';
+  return out;
+}
+function actions(r) {
+  var a = '', st = r.status;
+  if (S.role === 'holder') {
+    if (st === 'submitted') a = '<div class="row-actions"><button class="btn" data-act="edit">Править</button><button class="btn danger" data-act="ask-withdraw">Отозвать заявку</button></div>';
+    else if (st === 'accepted' || st === 'approved') a = '<p style="color:var(--muted);margin:0 0 10px">Заявка в обработке, править её нельзя. Отозвать можно до утверждения календаря.</p><div class="row-actions"><button class="btn danger" data-act="ask-withdraw">Отозвать заявку</button></div>';
+    else if (st === 'rejected') a = '<div class="row-actions"><button class="btn primary" data-act="refile">Исправить и подать заново</button></div>';
+    else a = '<p style="color:var(--muted);margin:0">Действий нет.</p>';
+    if (S.ask === 'withdraw') a += '<div class="inline"><div>Отозвать заявку ' + r.id + '? Она пропадёт из платёжного календаря' + (st === 'approved' ? ', директор и специалист увидят отзыв' : '') + '.</div><div class="row-actions"><button class="btn danger" data-act="withdraw-yes">Да, отозвать</button><button class="btn" data-act="ask-no">Не отзывать</button></div></div>';
+    return a;
+  }
+  if (S.role === 'specialist') {
+    if (st !== 'submitted') return '<p style="color:var(--muted);margin:0">Заявка уже не требует проверки.</p>';
+    a = '<div class="row-actions"><button class="btn primary" data-act="accept">Принять</button><button class="btn danger" data-act="reject-open">Отклонить</button>' + (r.late && !r.moved ? '<button class="btn" data-act="move">Перенести на январь</button>' : '') + '</div>';
+    if (S.reasonOpen) a += reasonBox('reject-yes');
+    return a;
+  }
+  if (S.role === 'director') {
+    if (st !== 'accepted') return '<p style="color:var(--muted);margin:0">Заявка не ждёт вашего решения.</p>';
+    a = '<div class="row-actions"><button class="btn primary" data-act="approve">Согласовать</button><button class="btn danger" data-act="reject-open">Отклонить</button></div>';
+    if (S.reasonOpen) a += reasonBox('reject-yes');
+    return a;
+  }
+  return '<p style="color:var(--muted);margin:0">Просмотр. Решение по заявке принимают специалист казначейства и директор департамента.</p>';
+}
+function reasonBox(act) {
+  return '<div class="inline"><label for="reason">Причина отклонения (видна автору заявки)</label><textarea id="reason" data-f="reason">' + esc(S.reasonText) + '</textarea>' + (S.reasonErr ? '<span class="err">' + esc(S.reasonErr) + '</span>' : '') + '<div class="row-actions"><button class="btn danger" data-act="' + act + '">Отклонить заявку</button><button class="btn" data-act="ask-no">Отмена</button></div></div>';
+}
+function notFound() {
+  return '<div class="card stateview"><h3>Заявка не найдена</h3><p>Такой заявки нет или она вам недоступна. Проверьте ссылку.</p><button class="btn primary" data-act="back">Вернуться к списку</button></div>';
+}
+
+/* ---------- каркас ---------- */
+function render() {
+  document.getElementById('roles').innerHTML = Object.keys(ROLES).map(function (k) { return '<button data-act="role" data-v="' + k + '" aria-pressed="' + (S.role === k) + '">' + ROLES[k] + '</button>'; }).join('');
+  document.getElementById('demo').innerHTML = '<span>Режим макета. Состояние экрана:</span><span class="seg">' + [['ready', 'Готово'], ['empty', 'Пусто'], ['loading', 'Загрузка'], ['error', 'Ошибка']].map(function (s) { return '<button data-act="state" data-v="' + s[0] + '" aria-pressed="' + (S.state === s[0]) + '">' + s[1] + '</button>'; }).join('') + '</span>' +
+    '<label style="font-weight:400">Имитировать: <select id="sim" data-f="sim"><option value="none"' + (S.sim === 'none' ? ' selected' : '') + '>ничего</option><option value="net"' + (S.sim === 'net' ? ' selected' : '') + '>сбой сети при отправке</option><option value="conflict"' + (S.sim === 'conflict' ? ' selected' : '') + '>другой успел решить раньше</option></select></label>' +
+    '<button class="btn linkish link" data-act="foreign">Открыть чужую заявку по прямой ссылке</button>';
+  var tabs = { holder: [['list', 'Мои заявки']], specialist: [['list', 'Заявки'], ['cal', 'Календарь']], director: [['list', 'На согласование']], fd: [['list', 'Календарь на утверждение']] }[S.role];
+  document.getElementById('tabs').innerHTML = tabs.map(function (t) { return '<button data-act="tab" data-v="' + t[0] + '" aria-pressed="' + (S.tab === t[0]) + '">' + t[1] + '</button>'; }).join('');
+  var html = S.screen === 'list' ? listScreen() : S.screen === 'detail' ? detailScreen() : S.screen === 'form' ? formScreen() : S.screen === 'calnew' ? calNewScreen() : notFound();
+  if (S.screen === 'detail' || S.screen === 'form' || S.screen === 'calnew') html = '<div style="margin-bottom:12px"><button class="btn linkish" data-act="back">← Назад</button></div>' + html;
+  document.getElementById('app').innerHTML = html;
+}
+
+/* ---------- действия ---------- */
+function setStatus(r, st, who, text) { r.status = st; r.hist.push(['сейчас', who, text]); }
+function finishSubmit() {
+  var f = S.form, a = Number((f.amount || '').replace(/\s/g, '').replace(',', '.'));
+  if (S.editing) {
+    var r = byId(S.editing); r.contractor = f.contractor; r.contract = f.contract; r.article = f.article; r.amount = a; r.date = f.date; r.basis = f.basis; r.hist.push(['сейчас', 'Вы', 'Заявка исправлена']);
+    S.submitting = false; toast('Изменения сохранены'); go('detail', { sel: r.id, back: 'list' });
+  } else {
+    var n = { id: 'R-' + (nextId++), mine: true, who: 'Вы (А. Нурланова)', contractor: f.contractor, contract: f.contract, article: f.article, amount: a, date: f.date, basis: f.basis, status: 'submitted', hist: [['сейчас', 'Вы', 'Подана']] };
+    reqs.push(n); S.submitting = false; toast('Заявка ' + n.id + ' подана. Статус: Подана'); go('detail', { sel: n.id, back: 'list' });
+  }
+}
+document.addEventListener('input', function (e) {
+  var k = e.target.getAttribute && e.target.getAttribute('data-f'); if (!k) return;
+  if (k === 'sim') { S.sim = e.target.value; return; }
+  if (k === 'reason') { S.reasonText = e.target.value; return; }
+  S.form[k] = e.target.value;
+});
+document.addEventListener('change', function (e) { var k = e.target.getAttribute && e.target.getAttribute('data-f'); if (k === 'sim') S.sim = e.target.value; });
+document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.matches && e.target.matches('tr.click')) e.target.click(); });
+document.addEventListener('click', function (e) {
+  var el = e.target.closest('[data-act]'); if (!el) return;
+  var act = el.getAttribute('data-act'), v = el.getAttribute('data-v'), id = el.getAttribute('data-id'), r = S.sel ? byId(S.sel) : null;
+  switch (act) {
+    case 'role': S.role = v; S.tab = 'list'; S.screen = 'list'; S.state = 'ready'; S.filter = 'check'; render(); break;
+    case 'state': S.state = v; if (S.screen !== 'list') S.screen = 'list'; render(); break;
+    case 'tab': S.tab = v; go('list'); break;
+    case 'filter': S.filter = v; render(); break;
+    case 'dfilter': S.dfilter = v; render(); break;
+    case 'retry': S.state = 'loading'; render(); setTimeout(function () { S.state = 'ready'; render(); }, 900); break;
+    case 'open': go('detail', { sel: id, back: S.screen === 'detail' ? S.back : 'list' }); break;
+    case 'back': S.errors = {}; S.formError = ''; S.submitting = false; go(S.screen === 'detail' || S.screen === 'form' || S.screen === 'calnew' ? 'list' : 'list'); break;
+    case 'new': S.form = {}; S.errors = {}; S.formError = ''; S.editing = null; go('form'); break;
+    case 'edit': S.form = { contractor: r.contractor, contract: r.contract, article: r.article, amount: String(r.amount), date: r.date, basis: r.basis }; S.errors = {}; S.formError = ''; S.editing = r.id; go('form'); break;
+    case 'refile': S.form = { contractor: r.contractor, contract: r.contract, article: r.article, amount: String(r.amount), date: r.date, basis: r.basis }; S.errors = {}; S.formError = ''; S.editing = null; go('form'); toast('Данные из отклонённой заявки подставлены, исправьте и подайте'); break;
+    case 'submit':
+      if (S.submitting) break;
+      S.formError = ''; if (!validate()) { render(); break; }
+      S.submitting = true; render();
+      setTimeout(function () {
+        if (S.sim === 'net') { S.submitting = false; S.formError = 'Данные сохранены в форме, повторите отправку. Статус «Подана» ставится только после подтверждения записи.'; render(); }
+        else finishSubmit();
+      }, 900); break;
+    case 'ask-withdraw': S.ask = 'withdraw'; render(); break;
+    case 'ask-no': S.ask = null; S.reasonOpen = false; S.reasonErr = ''; render(); break;
+    case 'withdraw-yes':
+      if (r.status === 'approved' && S.cal.status !== 'approved') S.cal.changed = true;
+      setStatus(r, 'withdrawn', 'Вы', 'Отозвана автором'); S.ask = null; toast('Заявка отозвана и убрана из календаря'); render(); break;
+    case 'accept':
+      if (S.sim === 'conflict') { r.status = 'accepted'; r.hist.push(['24.11 16:40', 'Е. Сатпаева (казначейство)', 'Принята']); S.conflict = { status: 'accepted', by: 'Е. Сатпаева', at: 'сегодня 16:40' }; S.sim = 'none'; render(); break; }
+      setStatus(r, 'accepted', 'Вы (казначейство)', 'Принята казначейством'); toast('Заявка принята и передана директору департамента'); render(); break;
+    case 'move': r.moved = true; r.hist.push(['сейчас', 'Вы (казначейство)', 'Перенесена на январь 2027']); toast('Заявка перенесена на следующий период'); go('list', { filter: 'moved' }); break;
+    case 'reject-open': S.reasonOpen = true; S.reasonErr = ''; render(); break;
+    case 'reject-yes':
+      if (!S.reasonText.trim()) { S.reasonErr = 'Укажите причину, автор увидит её'; render(); break; }
+      r.reason = S.reasonText.trim(); setStatus(r, 'rejected', S.role === 'director' ? 'Директор департамента' : 'Вы (казначейство)', 'Отклонена: ' + r.reason); S.reasonOpen = false; S.reasonText = ''; toast('Заявка отклонена, автор увидит причину'); render(); break;
+    case 'approve': setStatus(r, 'approved', 'Вы (директор департамента)', 'Согласована'); toast('Заявка согласована и попадёт в календарь'); render(); break;
+    case 'calnew': S.form = {}; S.errors = {}; go('calnew'); break;
+    case 'calcreate':
+      S.errors = {}; var f = S.form; if (!f.cname || !f.cname.trim()) S.errors.cname = 'Укажите название'; if (!f.copen || isNaN(Number(String(f.copen).replace(/\s/g, '').replace(',', '.')))) S.errors.copen = 'Укажите остаток числом';
+      if ((f.cto || '2027-01-31') < (f.cfrom || '2027-01-01')) S.errors.cto = 'Конец периода раньше начала';
+      if (Object.keys(S.errors).length) { render(); break; }
+      S.cal = { name: f.cname, from: f.cfrom || '2027-01-01', to: f.cto || '2027-01-31', opening: Number(String(f.copen).replace(/\s/g, '').replace(',', '.')), status: 'draft', changed: false };
+      toast('Календарь создан'); S.tab = 'cal'; go('list'); break;
+    case 'calver': S.cal.changed = false; toast('Актуальная версия подтверждена'); render(); break;
+    case 'calapprove': S.ask = 'calapprove'; render(); break;
+    case 'calapprove-yes': S.cal.status = 'approved'; reqs.forEach(function (x) { if (x.status === 'approved') setStatus(x, 'final', 'Финансовый директор', 'Утверждена вместе с календарём'); }); S.ask = null; toast('Календарь утверждён'); render(); break;
+    case 'foreign': S.sel = 'R-1099'; go('detail'); break;
+  }
+});
+render();
+</script>
