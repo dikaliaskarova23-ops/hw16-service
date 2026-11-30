@@ -11,7 +11,11 @@ const steps = [
 ];
 
 export default async function Home() {
-  if (await getCurrentUser()) redirect("/periods");
+  const user = await getCurrentUser();
+  if (user) {
+    const home: Record<string, string> = { holder: "/requests", specialist: "/review", director: "/approvals", fd: "/calendar" };
+    redirect(home[user.role] ?? "/periods");
+  }
 
   return (
     <section className="py-10">

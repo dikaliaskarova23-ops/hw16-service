@@ -158,13 +158,19 @@ export async function saveUserAccess(userId: string, formData: FormData) {
   const admin = await requireAdmin();
   if (userId === admin.id) throw new Error("Нельзя менять роль самому себе");
   const role = String(formData.get("role") ?? "");
-  if (!isRole(role)) throw new Error("Неверная роль");
+  if (!isRole(role)) redirect(`/admin?error=${encodeURIComponent(`Не получена роль из формы (пришло: «${role}»)`)}`);
   const department = String(formData.get("department") ?? "").trim().slice(0, 80);
   const supabase = await createClient();
-  const { error } = await supabase
+  // .select() нужен, чтобы увидеть, сколько строк реально изменилось: база может молча отклонить запись по правам.
+  const { data, error } = await supabase
     .from("profiles")
     .update({ role, department: department || null })
-    .eq("id", userId);
-  if (error) throw new Error(error.message);
+    .eq("id", userId)
+    .select("id");
+  if (error) redirect(`/admin?error=${encodeURIComponent(`База отклонила запись: ${error.message}`)}`);
+  if (!data || data.length === 0) {
+    redirect(`/admin?error=${encodeURIComponent("Запись не изменилась: у вас нет прав на изменение профиля или профиль не найден")}`);
+  }
   revalidatePath("/admin");
+  redirect(`/admin?saved=${encodeURIComponent(`${role}${department ? ", " + department : ""}`)}`);
 }

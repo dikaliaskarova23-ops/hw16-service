@@ -13,8 +13,9 @@ import { formatDate, money } from "@/lib/calendar";
 
 // Страница админа. requireAdmin() проверяет роль на сервере:
 // обычный пользователь, открывший /admin по прямой ссылке, будет перенаправлен.
-export default async function AdminPage() {
+export default async function AdminPage(props: PageProps<"/admin">) {
   const me = await requireAdmin();
+  const { error, saved } = await props.searchParams;
   const supabase = await createClient();
 
   const [{ data: profiles }, { data: periods }] = await Promise.all([
@@ -29,6 +30,12 @@ export default async function AdminPage() {
 
   return (
     <div className="space-y-8">
+      {typeof error === "string" && (
+        <p className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">{error}</p>
+      )}
+      {typeof saved === "string" && (
+        <p className="rounded-md bg-primary/10 p-3 text-sm text-primary">Сохранено: {saved}</p>
+      )}
       <div>
         <h1 className="text-2xl font-bold">Админка</h1>
         <p className="text-muted-foreground">Пользователи сервиса и их платёжные календари.</p>

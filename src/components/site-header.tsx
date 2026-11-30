@@ -16,6 +16,18 @@ export async function SiteHeader() {
         {user && (
           <nav className="flex gap-4 text-sm">
             <Link href="/periods" className="hover:text-primary">Календари</Link>
+            {user.role === "holder" && (
+              <Link href="/requests" className="hover:text-primary">Мои заявки</Link>
+            )}
+            {(user.role === "specialist" || user.role === "admin") && (
+              <Link href="/review" className="hover:text-primary">Заявки</Link>
+            )}
+            {(user.role === "director" || user.role === "admin") && (
+              <Link href="/approvals" className="hover:text-primary">На согласование</Link>
+            )}
+            {["specialist", "director", "fd", "admin"].includes(user.role) && (
+              <Link href="/calendar" className="hover:text-primary">Календарь заявок</Link>
+            )}
             {/* Ссылку видит только админ, но сама страница /admin ещё раз проверяет роль на сервере */}
             {user.role === "admin" && (
               <Link href="/admin" className="hover:text-primary">Админка</Link>
