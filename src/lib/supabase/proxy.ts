@@ -3,6 +3,9 @@ import { NextResponse, type NextRequest } from "next/server";
 
 // Обновляет сессию Supabase на каждом запросе и не пускает гостей во внутренние страницы.
 export async function updateSession(request: NextRequest) {
+  // Проверка здоровья открыта всем и не зависит от входа.
+  if (request.nextUrl.pathname === "/api/health") return NextResponse.next({ request });
+
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(

@@ -63,7 +63,7 @@ export async function createRequest(formData: FormData): Promise<RequestFormStat
   if (error || !data) {
     const message = error?.message ?? "нет ответа от базы";
     if (message.includes("Дата вне периода")) return { errors: { pay_date: message } };
-    return { formError: `Заявка не отправлена: ${message}. Данные сохранены в форме, повторите отправку.` };
+    return { formError: `${message}. Данные сохранены в форме, повторите отправку.` };
   }
 
   revalidatePath("/requests");

@@ -10,6 +10,12 @@ import { isRole } from "@/lib/roles";
 const isDate = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s));
 const num = (v: FormDataEntryValue | null) => Number(String(v ?? "").replace(/\s/g, "").replace(",", "."));
 
+// Ошибку сохранения действие возвращает, а не бросает: в продакшене Next.js скрывает текст брошенной ошибки.
+export type SaveResult = { error?: string };
+
+const NOT_CHANGED = "Запись не изменилась: у вас нет прав на неё или она уже удалена";
+const dbError = (message: string): SaveResult => ({ error: `База отклонила запись: ${message}` });
+
 // ---------- Периоды ----------
 
 function readPeriod(formData: FormData) {
@@ -27,33 +33,47 @@ function readPeriod(formData: FormData) {
   return { name, starts_on, ends_on, opening_balance, currency };
 }
 
-export async function createPeriod(formData: FormData) {
+export async function createPeriod(formData: FormData): Promise<SaveResult> {
   const user = await requireUser();
+  let values;
+  try {
+    values = readPeriod(formData);
+  } catch (err) {
+    return { error: (err as Error).message };
+  }
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("periods")
-    .insert({ ...readPeriod(formData), user_id: user.id })
+    .insert({ ...values, user_id: user.id })
     .select("id")
     .single();
-  if (error) throw new Error(error.message);
+  if (error) return dbError(error.message);
   revalidatePath("/periods");
   redirect(`/periods/${data.id}`);
 }
 
-export async function updatePeriod(id: string, formData: FormData) {
+export async function updatePeriod(id: string, formData: FormData): Promise<SaveResult> {
   await requireUser();
+  let values;
+  try {
+    values = readPeriod(formData);
+  } catch (err) {
+    return { error: (err as Error).message };
+  }
   const supabase = await createClient();
-  const { error } = await supabase.from("periods").update(readPeriod(formData)).eq("id", id);
-  if (error) throw new Error(error.message);
+  const { data, error } = await supabase.from("periods").update(values).eq("id", id).select("id");
+  if (error) return dbError(error.message);
+  if (!data?.length) return { error: NOT_CHANGED };
   revalidatePath(`/periods/${id}`);
   redirect(`/periods/${id}`);
 }
 
-export async function deletePeriod(id: string) {
+export async function deletePeriod(id: string): Promise<SaveResult> {
   await requireUser();
   const supabase = await createClient();
-  const { error } = await supabase.from("periods").delete().eq("id", id);
-  if (error) throw new Error(error.message);
+  const { data, error } = await supabase.from("periods").delete().eq("id", id).select("id");
+  if (error) return dbError(error.message);
+  if (!data?.length) return { error: NOT_CHANGED };
   revalidatePath("/periods");
   redirect("/periods");
 }
@@ -86,33 +106,49 @@ function readOperation(formData: FormData) {
   };
 }
 
-export async function createOperation(periodId: string, formData: FormData) {
+export async function createOperation(periodId: string, formData: FormData): Promise<SaveResult> {
   const user = await requireUser();
+  let values;
+  try {
+    values = readOperation(formData);
+  } catch (err) {
+    return { error: (err as Error).message };
+  }
   const supabase = await createClient();
   const { error } = await supabase
     .from("operations")
-    .insert({ ...readOperation(formData), period_id: periodId, user_id: user.id });
-  if (error) throw new Error(error.message);
+    .insert({ ...values, period_id: periodId, user_id: user.id });
+  if (error) return dbError(error.message);
   revalidatePath(`/periods/${periodId}`);
+  return {};
 }
 
-export async function updateOperation(periodId: string, id: string, formData: FormData) {
+export async function updateOperation(periodId: string, id: string, formData: FormData): Promise<SaveResult> {
   await requireUser();
+  let values;
+  try {
+    values = readOperation(formData);
+  } catch (err) {
+    return { error: (err as Error).message };
+  }
   const supabase = await createClient();
   // RLS в базе пропустит только владельца или админа
-  const { error } = await supabase.from("operations").update(readOperation(formData)).eq("id", id);
-  if (error) throw new Error(error.message);
+  const { data, error } = await supabase.from("operations").update(values).eq("id", id).select("id");
+  if (error) return dbError(error.message);
+  if (!data?.length) return { error: NOT_CHANGED };
   revalidatePath(`/periods/${periodId}`);
   redirect(`/periods/${periodId}`);
 }
 
-export async function deleteOperation(periodId: string, id: string) {
+export async function deleteOperation(periodId: string, id: string): Promise<SaveResult> {
   await requireUser();
   const supabase = await createClient();
-  const { error } = await supabase.from("operations").delete().eq("id", id);
-  if (error) throw new Error(error.message);
+  const { data, error } = await supabase.from("operations").delete().eq("id", id).select("id");
+  if (error) return dbError(error.message);
+  if (!data?.length) return { error: NOT_CHANGED };
   revalidatePath(`/periods/${periodId}`);
   revalidatePath("/admin");
+  return {};
 }
 
 export type ImportState = { ok?: string; errors?: string[] };

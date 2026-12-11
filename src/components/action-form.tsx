@@ -11,7 +11,7 @@ export function ActionForm({
   className,
   resetOnSuccess = false,
 }: {
-  action: (formData: FormData) => Promise<void>;
+  action: (formData: FormData) => Promise<{ error?: string }>;
   children: React.ReactNode;
   submitLabel: string;
   className?: string;
@@ -27,11 +27,12 @@ export function ActionForm({
     setError("");
     startTransition(async () => {
       try {
-        await action(fd);
-        if (resetOnSuccess) formRef.current?.reset();
+        const result = await action(fd);
+        if (result?.error) setError(result.error);
+        else if (resetOnSuccess) formRef.current?.reset();
       } catch (err) {
         if (err && typeof err === "object" && "digest" in err && String(err.digest).startsWith("NEXT_REDIRECT")) throw err;
-        setError(err instanceof Error ? err.message : "Не получилось сохранить");
+        setError("Нет связи с сервером. Введённое осталось в форме, повторите.");
       }
     });
   }
@@ -41,7 +42,11 @@ export function ActionForm({
       {children}
       <div className="col-span-full flex flex-wrap items-center gap-3">
         <Button type="submit" disabled={pending}>{pending ? "Сохраняю…" : submitLabel}</Button>
-        {error && <span className="text-sm text-destructive">{error}</span>}
+        {error && (
+          <p role="alert" className="w-full rounded-md bg-destructive/10 p-3 text-sm text-destructive">
+            <b>Не сохранено.</b> {error}
+          </p>
+        )}
       </div>
     </form>
   );

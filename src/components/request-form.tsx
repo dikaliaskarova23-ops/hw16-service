@@ -40,7 +40,7 @@ export function RequestForm({ periods }: { periods: PeriodOption[] }) {
       } catch (err) {
         if (err && typeof err === "object" && "digest" in err && String(err.digest).startsWith("NEXT_REDIRECT")) throw err;
         setFormError(
-          "Заявка не отправлена. Данные сохранены в форме, повторите отправку. Статус «Подана» ставится только после подтверждения записи."
+          "Нет связи с сервером. Данные сохранены в форме, повторите отправку. Статус «Подана» ставится только после подтверждения записи."
         );
       }
     });
