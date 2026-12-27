@@ -1,0 +1,12 @@
+#!/bin/sh
+# Останавливает пуш в main: main = продакшен. Включить: git config core.hooksPath .githooks
+# Осознанный деплой в обход хука: DEPLOY=1 git push
+while read local_ref local_sha remote_ref remote_sha; do
+  if [ "$remote_ref" = "refs/heads/main" ] && [ "$DEPLOY" != "1" ]; then
+    echo "⛔ Пуш в main = деплой в продакшен. Уйдут коммиты:"
+    git log --oneline "${remote_sha}..${local_sha}" 2>/dev/null || git log --oneline -5 "$local_sha"
+    echo "Сделайте ветку и pull request. Если это осознанный деплой: DEPLOY=1 git push"
+    exit 1
+  fi
+done
+exit 0
