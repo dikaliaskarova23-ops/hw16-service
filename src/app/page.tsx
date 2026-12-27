@@ -3,6 +3,8 @@ import { redirect } from "next/navigation";
 import { CalendarCheck, FileSpreadsheet, Upload } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
+import { DeadlineCheck } from "@/components/deadline-check";
+import { isEnabled } from "@/lib/flags";
 
 const steps = [
   { icon: Upload, title: "Внеси данные", text: "Остаток денег, планируемые платежи и поступления — вручную или файлом Excel." },
@@ -38,6 +40,7 @@ export default async function Home() {
           </div>
         ))}
       </div>
+      {isEnabled("deadline_check") && <DeadlineCheck />}
     </section>
   );
 }

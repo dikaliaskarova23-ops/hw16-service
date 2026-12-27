@@ -19,6 +19,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col">
         <SiteHeader />
         <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8">{children}</main>
+        {/* ID деплоя: по нему видно, что отвечает именно новая сборка. */}
+        <footer className="px-4 py-3 text-center text-xs break-all text-muted-foreground">
+          Сборка: {process.env.VERCEL_DEPLOYMENT_ID ?? "local"}
+        </footer>
       </body>
     </html>
   );
